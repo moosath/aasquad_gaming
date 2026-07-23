@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AASquad Gaming | Next-Gen Platform</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0b0c10;
+            color: #FFFFFF;
+            font-family: 'Space Grotesk', 'Exo 2', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- SECTION 1: HERO WEBGL --- */
+        #hero-section {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .bg-typography {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            font-size: clamp(4rem, 14vw, 16rem);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.04);
+            white-space: nowrap;
+            letter-spacing: -0.05em;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px;
+            pointer-events: none;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        .brand-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 18px;
+            border-radius: 40px;
+        }
+
+        .brand-pill img {
+            height: 28px;
+            width: auto;
+        }
+
+        .brand-pill span {
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            color: #FFFFFF;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        .nav-links a {
+            color: #FFFFFF;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #C0FF72;
+        }
+
+        .badge-left {
+            position: absolute;
+            top: 35%;
+            left: 40px;
+            pointer-events: auto;
+        }
+
+        .badge-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #C0FF72;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 0 25px rgba(192, 255, 114, 0.4);
+            transform: rotate(-15deg);
+        }
+
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        .hero-text-block {
+            max-width: 500px;
+        }
+
+        .hero-text-block h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            line-height: 1.05;
+            font-weight: 800;
+            margin: 0 0 15px 0;
+            letter-spacing: -0.02em;
+            text-transform: lowercase;
+        }
+
+        .hero-text-block span.highlight {
+            color: #C0FF72;
+        }
+
+        .action-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .action-pill:hover {
+            background: #C0FF72;
+            color: #000;
+            border-color: #C0FF72;
+        }
+
+        .status-tag {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* --- SECTION 2: ANIMATED SOCIAL MEDIA HUB --- */
+        #social-section {
+            width: 100vw;
+            min-height: 100vh;
+            background: #000000;
+            padding: 100px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        /* White Tech Grid Background */
+        .white-grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* RGB Ambient Light Glow Orbs */
+        .rgb-orb-1 {
+            position: absolute;
+            top: 20%;
+            left: 15%;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(192, 255, 114, 0.25) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            z-index: 2;
+            animation: floatGlow1 8s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        .rgb-orb-2 {
+            position: absolute;
+            bottom: 15%;
+            right: 15%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.2) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 2;
+            animation: floatGlow2 10s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes floatGlow1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, -40px) scale(1.2); }
+        }
+
+        @keyframes floatGlow2 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-50px, 50px) scale(1.1); }
+        }
+
+        /* Side Logo Badge Overlay */
+        .side-logo-badge {
+            position: absolute;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            padding: 25px 20px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .side-logo-badge img {
+            width: 90px;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(192, 255, 114, 0.5));
+        }
+
+        .side-logo-badge span {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            color: #C0FF72;
+            text-transform: uppercase;
+        }
+
+        /* Floating PS5 Controller Button Badge */
+        .ps5-floating-btn {
+            position: absolute;
+            right: 40px;
+            bottom: 40px;
+            z-index: 5;
+            background: rgba(20, 20, 25, 0.9);
+            border: 2px solid #C0FF72;
+            border-radius: 50px;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #FFFFFF;
+            text-decoration: none;
+            box-shadow: 0 0 30px rgba(192, 255, 114, 0.4);
+            animation: ps5Float 4s infinite ease-in-out;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ps5-floating-btn:hover {
+            transform: scale(1.08) translateY(-5px);
+            background: #C0FF72;
+            color: #000000;
+            box-shadow: 0 0 45px rgba(192, 255, 114, 0.8);
+        }
+
+        .ps5-icon {
+            display: flex;
+            gap: 4px;
+            font-weight: 900;
+            font-size: 1.1rem;
+        }
+
+        @keyframes ps5Float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* Header Content */
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            text-transform: lowercase;
+            margin: 0;
+            color: #FFFFFF;
+        }
+
+        .section-header h2 span {
+            color: #C0FF72;
+        }
+
+        .section-header p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 10px;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* Cards Grid */
+        .social-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            z-index: 3;
+        }
+
+        .social-card {
+            background: rgba(15, 15, 20, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            text-decoration: none;
+            color: #ffffff;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-card:hover {
+            transform: translateY(-8px);
+            border-color: #C0FF72;
+            box-shadow: 0 10px 40px rgba(192, 255, 114, 0.25);
+        }
+
+        .social-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #C0FF72;
+        }
+
+        .social-card h3 {
+            font-size: 1.5rem;
+            margin: 0 0 10px 0;
+            font-weight: 700;
+        }
+
+        .social-card p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin: 0 0 25px 0;
+            line-height: 1.4;
+        }
+
+        .social-btn {
+            background: #C0FF72;
+            color: #000000;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        @media (max-width: 1100px) {
+            .side-logo-badge {
+                position: relative;
+                left: auto;
+                top: auto;
+                transform: none;
+                margin-bottom: 30px;
+                flex-direction: row;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #ui-overlay { padding: 20px; }
+            .nav-links { display: none; }
+            .badge-left { display: none; }
+            .bottom-bar { flex-direction: column; align-items: flex-start; gap: 20px; }
+            #social-section { padding: 60px 20px; }
+            .ps5-floating-btn { bottom: 20px; right: 20px; padding: 10px 20px; font-size: 0.85rem; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- HERO SECTION -->
+    <section id="hero-section">
+        <div class="bg-typography">aasquad.ai</div>
+        <canvas id="webgl-canvas"></canvas>
+
+        <div id="ui-overlay">
+            <div class="top-bar">
+                <div class="brand-pill">
+                    <img src="IMG_4786.PNG" alt="AASquad Logo" onerror="this.style.display='none'">
+                    <span>AASQUAD GAMING</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#hero-section">Home</a>
+                    <a href="#social-section">Community</a>
+                    <a href="https://www.youtube.com/@AASquad-KL05" target="_blank">YouTube</a>
+                    <a href="https://www.instagram.com/aasquad_gaming/">Instagram</a>
+                </div>
+            </div>
+
+            <div class="badge-left">
+                <div class="badge-circle">
+                    PS5<br>GAMING<br>everyday
+                </div>
+            </div>
+
+            <div class="bottom-bar">
+                <div class="hero-text-block">
+                    <p class="status-tag">// aasquad arena</p>
+                    <h1>unlimited <span class="highlight">gaming.</span></h1>
+                    <div class="action-pills">
+                        <a href="https://www.youtube.com/@AASquad-KL05" target="_blank" class="action-pill">› youtube channel</a>
+                        <a href="https://www.instagram.com/aasquad_gaming/" class="action-pill">› instagram page</a>
+                    </div>
+                </div>
+                <div class="status-tag">
+                    Sony Playstation 5 Official Gaming Squad | Next-Gen Gameplay & Tutorials
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: ANIMATED SOCIAL MEDIA HUB -->
+    <section id="social-section">
+        <!-- White Grid Background Layer -->
+        <div class="white-grid-bg"></div>
+
+        <!-- RGB Glowing Light Orbs -->
+        <div class="rgb-orb-1"></div>
+        <div class="rgb-orb-2"></div>
+
+        <!-- Side Logo Badge Overlay -->
+        <div class="side-logo-badge">
+            <img src="IMG_4786.PNG" alt="AASquad Shield Logo">
+            <span>AA SQUAD</span>
+        </div>
+
+        <!-- Floating PS5 Action Button (Directs to YouTube Channel) -->
+        <a href="https://www.youtube.com/@AASquad-KL05" target="_blank" class="ps5-floating-btn">
+            <div class="ps5-icon">✕ ◯ ▢ △</div>
+            <span>LAUNCH YOUTUBE</span>
+        </a>
+
+        <div class="section-header">
+            <p class="status-tag">// join the squad</p>
+            <h2>connect with <span class="highlight">aasquad</span></h2>
+            <p>Catch official gameplays, streams, reels, and behind the scenes content.</p>
+        </div>
+
+        <div class="social-cards-grid">
+            <!-- YouTube Card (Direct Link) -->
+            <a href="https://www.youtube.com/@AASquad-KL05" target="_blank" class="social-card">
+                <div class="social-icon">▶</div>
+                <h3>YouTube</h3>
+                <p>Subscribe for high-skill gaming highlights, tutorials, and live arena streams.</p>
+                <div class="social-btn">WATCH CHANNEL</div>
+            </a>
+
+            <!-- Instagram Card -->
+            <a href="https://instagram.com" target="_blank" class="social-card">
+                <div class="social-icon">📸</div>
+                <h3>Instagram</h3>
+                <p>Follow for daily shorts, team updates, squad setups, and exclusive giveaways.</p>
+                <div class="social-btn">FOLLOW PAGE</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- SCENE SETUP ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-canvas'), antialias: true, alpha: true });
+        
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+        // --- LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 2.0);
+        mainLight.position.set(5, 8, 5);
+        scene.add(mainLight);
+
+        const rimLight = new THREE.DirectionalLight(0xC0FF72, 2.5);
+        rimLight.position.set(-5, -2, -3);
+        scene.add(rimLight);
+
+        // --- CUTE WHITE ROBOT ASSEMBLY ---
+        const robotGroup = new THREE.Group();
+
+        const whiteMaterial = new THREE.MeshStandardMaterial({
+            color: 0xf0f0f5,
+            metalness: 0.1,
+            roughness: 0.15
+        });
+
+        const jointMaterial = new THREE.MeshStandardMaterial({
+            color: 0x333338,
+            metalness: 0.8,
+            roughness: 0.3
+        });
+
+        const visorGlowMaterial = new THREE.MeshBasicMaterial({
+            color: 0xC0FF72
+        });
+
+        // 1. Cute Round White Head
+        const headGroup = new THREE.Group();
+        
+        const headGeo = new THREE.SphereGeometry(0.45, 32, 32);
+        const headMesh = new THREE.Mesh(headGeo, whiteMaterial);
+        headGroup.add(headMesh);
+
+        // Curved Visor Glass
+        const visorGeo = new THREE.TorusGeometry(0.28, 0.04, 16, 32, Math.PI);
+        const visorMesh = new THREE.Mesh(visorGeo, visorGlowMaterial);
+        visorMesh.rotation.x = Math.PI / 2;
+        visorMesh.position.set(0, 0.05, 0.22);
+        headGroup.add(visorMesh);
+
+        // Cute Ear Antenna Spheres
+        const earGeo = new THREE.SphereGeometry(0.1, 16, 16);
+        const leftEar = new THREE.Mesh(earGeo, jointMaterial);
+        leftEar.position.set(-0.48, 0.05, 0);
+        const rightEar = leftEar.clone();
+        rightEar.position.x = 0.48;
+        headGroup.add(leftEar);
+        headGroup.add(rightEar);
+
+        headGroup.position.y = 0.5;
+        robotGroup.add(headGroup);
+
+        // 2. Cute Small Torso
+        const torsoGroup = new THREE.Group();
+        
+        const chestGeo = new THREE.SphereGeometry(0.38, 32, 32);
+        chestGeo.scale(1, 1.1, 0.8);
+        const chestMesh = new THREE.Mesh(chestGeo, whiteMaterial);
+        torsoGroup.add(chestMesh);
+
+        // Chest Core Light
+        const emblemGeo = new THREE.RingGeometry(0.06, 0.1, 32);
+        const emblemMesh = new THREE.Mesh(emblemGeo, visorGlowMaterial);
+        emblemMesh.position.set(0, 0.05, 0.31);
+        torsoGroup.add(emblemMesh);
+
+        // Neck Joint
+        const neckGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const neckMesh = new THREE.Mesh(neckGeo, jointMaterial);
+        neckMesh.position.y = 0.42;
+        torsoGroup.add(neckMesh);
+
+        robotGroup.add(torsoGroup);
+
+        // 3. Cute Arms
+        function createArm(isLeft) {
+            const arm = new THREE.Group();
+            const side = isLeft ? -1 : 1;
+
+            const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), jointMaterial);
+            shoulder.position.set(side * 0.42, 0.2, 0);
+            arm.add(shoulder);
+
+            const armCover = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), whiteMaterial);
+            armCover.position.set(side * 0.5, 0.02, 0);
+            arm.add(armCover);
+
+            return arm;
+        }
+
+        robotGroup.add(createArm(true));
+        robotGroup.add(createArm(false));
+
+        // 4. Cute Small Legs
+        function createLeg(isLeft) {
+            const leg = new THREE.Group();
+            const side = isLeft ? -1 : 1;
+
+            const hip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), jointMaterial);
+            hip.position.set(side * 0.2, -0.4, 0);
+            leg.add(hip);
+
+            const bootGeo = new THREE.CylinderGeometry(0.12, 0.18, 0.35, 32);
+            const boot = new THREE.Mesh(bootGeo, whiteMaterial);
+            boot.position.set(side * 0.22, -0.6, 0.03);
+            leg.add(boot);
+
+            return leg;
+        }
+
+        robotGroup.add(createLeg(true));
+        robotGroup.add(createLeg(false));
+
+        // Compact Scale
+        robotGroup.scale.set(0.85, 0.85, 0.85);
+        robotGroup.position.set(0, -0.1, 0);
+        scene.add(robotGroup);
+
+        camera.position.set(0, 0.2, 4.2);
+
+        // --- MOUSE / TOUCH TRACKING ---
+        let targetX = 0;
+        let targetY = 0;
+
+        function onPointerMove(e) {
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+
+            targetX = (x / window.innerWidth - 0.5) * 2;
+            targetY = (y / window.innerHeight - 0.5) * 2;
+        }
+
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('touchmove', onPointerMove);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- ANIMATION LOOP ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const t = clock.getElapsedTime();
+
+            robotGroup.position.y = -0.1 + Math.sin(t * 2) * 0.06;
+
+            headGroup.rotation.y += (targetX * 0.8 - headGroup.rotation.y) * 0.1;
+            headGroup.rotation.x += (targetY * 0.5 - headGroup.rotation.x) * 0.1;
+            robotGroup.rotation.y += (targetX * 0.3 - robotGroup.rotation.y) * 0.05;
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
