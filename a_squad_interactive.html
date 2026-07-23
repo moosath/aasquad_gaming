@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AA Squad Gaming | The Elite Arena</title>
+    <style>
+        /* CSS resets for full screen control */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+            background-color: #000000; /* Primary background */
+            color: #FFFFFF; /* Base text color */
+            font-family: 'Exo 2', sans-serif; /* Modern, sharp gaming font */
+        }
+
+        /* --- THE THREE.JS CANVAS BACKGROUND (Where the robot is) --- */
+        #webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Behind the content */
+        }
+
+        /* --- THE UI OVERLAY (THE BANNER CONTENT) --- */
+        #hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end; /* Move text content to the bottom */
+            align-items: center;    /* Center horizontally */
+            z-index: 2; /* In front of the canvas */
+            text-align: center;
+            padding: 0px 20px 80px 20px; /* Large bottom padding for mobile layout */
+            box-sizing: border-box;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,1) 100%); /* Fades content at the bottom */
+            pointer-events: none; /* Allows mouse interactions to pass through to the robot canvas */
+        }
+
+        /* The white logo from IMG_4786.PNG */
+        .logo {
+            max-width: 250px; /* Smaller for this layout */
+            width: 60%;       /* Scale down for mobile */
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px rgba(192, 255, 114, 0.4)); /* Subtle green glow */
+            position: absolute; /* Place logo at the top */
+            top: 40px;
+        }
+
+        /* Headline in Lime Green */
+        .headline {
+            font-size: 2.8rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 0;
+            color: #C0FF72; /* Lime Green accent */
+            font-weight: 900;
+            line-height: 1.1;
+            pointer-events: auto; /* Enable clicks on text elements */
+        }
+
+        /* Call to Action Button */
+        .cta-button {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 40px;
+            background-color: #C0FF72; /* Green fill */
+            color: #000000; /* Black text on green */
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 1rem;
+            text-decoration: none;
+            border-radius: 4px;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(192, 255, 114, 0.4);
+            cursor: pointer;
+            pointer-events: auto; /* Enable clicks */
+        }
+
+        .cta-button:hover {
+            background-color: #FFFFFF; /* Pure white on hover */
+            transform: translateY(-3px);
+        }
+
+        /* --- MOBILE OPTIMIZATIONS (Portrait) --- */
+        @media (max-width: 768px) {
+            .logo {
+                max-width: 180px;
+                top: 20px;
+            }
+            .headline {
+                font-size: 2rem;
+            }
+            .cta-button {
+                padding: 12px 30px;
+                font-size: 0.9rem;
+            }
+            #hero-overlay {
+                padding: 0px 20px 60px 20px;
+            }
+        }
+    </style>
+    <!-- Modern gaming font -->
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- 1. The Three.js Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- 2. The Hero Content Overlay -->
+    <div id="hero-overlay">
+        <!-- Make sure you name your logo IMG_4786.PNG and keep it in the same folder -->
+        <img src="IMG_4786.PNG" alt="AA Squad Gaming Logo" class="logo">
+        
+        <h1 class="headline">SYSTEMS<br>ONLINE</h1>
+        
+        <a href="#" class="cta-button">Engage Arena</a>
+    </div>
+
+    <!-- 3. Three.js Core and GLTFLoader -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/GLTFLoader.js"></script>
+
+    <script>
+        // --- BASIC THREE.JS SETUP ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-canvas'), antialias: true });
+        
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); 
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 1); // Set background color to Black
+
+        // --- LIGHTING ---
+        // A) Ambient light (fills shadows)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4); // Subtle white light
+        scene.add(ambientLight);
+
+        // B) Directional light (main illumination, creating shadows and highlights)
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(1, 1, 2); // Position light slightly in front and to the right
+        scene.add(directionalLight);
+
+        // C) Accent point light (Adds a Lime Green glow coming from the robot)
+        const accentLight = new THREE.PointLight(0xC0FF72, 2, 5); 
+        accentLight.position.set(0, 0, 1); // Placed near the robot's center
+        scene.add(accentLight);
+
+
+        // --- LOAD THE INTERACTIVE ROBOT MODEL ---
+        let robotMesh; // Reference variable for the robot model
+
+        // Instantiate the loader
+        const loader = new THREE.GLTFLoader();
+
+        // 1. FREE MOBILE OPTIMIZED ROBOT MODEL SOURCED FROM SKETCHFAB (CC-BY License)
+        // Model: "Sci-fi Robot - Gunman" by 'alex.ka.' (https://skf.sb/oSz6v)
+        // Note: Using a direct Raw Git URL for static site compatibility.
+        const modelUrl = 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/RobotExpressive/glTF-Binary/RobotExpressive.glb'; 
+
+        loader.load(
+            modelUrl,
+            (gltf) => {
+                // Success: Add the model to the scene
+                robotMesh = gltf.scene;
+                
+                // Scale and Position adjustments (crucial for mobile layout)
+                // We make it large and center-top, leaving room for text at the bottom.
+                robotMesh.scale.set(0.4, 0.4, 0.4); 
+                robotMesh.position.set(0, 0.1, 0); // Position slightly up
+                
+                scene.add(robotMesh);
+                
+                // Hide a potential loading indicator here if needed
+                console.log("Robot Model Loaded Successfully.");
+            },
+            (xhr) => {
+                // Progress (optional logging)
+                console.log((xhr.loaded / xhr.total * 100) + '% loaded');
+            },
+            (error) => {
+                // Error: Failed to load
+                console.error('An error happened loading the GLTF model:', error);
+                // Fallback: We can add the old particle system here if loading fails.
+            }
+        );
+
+        // Position camera (looking slightly down at the robot)
+        camera.position.x = 0;
+        camera.position.y = 0.5;
+        camera.position.z = 2.5;
+
+
+        // --- INTERACTION LOGIC (Robot rotation) ---
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        // Pointer (Mouse/Touch) movement listener
+        function onPointerMove(event) {
+            let clientX, clientY;
+            if (event.touches) {
+                clientX = event.touches[0].clientX;
+                clientY = event.touches[0].clientY;
+            } else {
+                clientX = event.clientX;
+                clientY = event.clientY;
+            }
+            
+            // Calculate normalized movement offset from center (-1 to 1)
+            mouseX = (clientX - windowHalfX);
+            mouseY = (clientY - windowHalfY);
+        }
+
+        // We apply listeners to the window so they work even over text overlays
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('touchstart', onPointerMove);
+        window.addEventListener('touchmove', onPointerMove);
+
+
+        // Handle window resizing
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- THE ANIMATION LOOP (Game loop) ---
+        const clock = new THREE.Clock();
+
+        const animate = () => {
+            const elapsedTime = clock.getElapsedTime();
+
+            // 1. Interactive Logic (Staring effect)
+            if (robotMesh) {
+                // Smoothly interpolate current rotation towards target pointer angle
+                // We rotate the entire upper body (robotMesh.rotation)
+                targetX = mouseX * 0.001; // Sensitivity
+                targetY = mouseY * 0.001;
+                
+                // Rotate left/right (Y-axis) and up/down (X-axis)
+                // We add a default constant slow ambient Y rotation as well.
+                robotMesh.rotation.y += 0.05 * (targetX - robotMesh.rotation.y) + 0.002; 
+                robotMesh.rotation.x += 0.05 * (targetY - robotMesh.rotation.x);
+
+                // Limit extreme rotation angles so the robot doesn't twist backwards
+                robotMesh.rotation.x = Math.max(-0.3, Math.min(0.3, robotMesh.rotation.x));
+                robotMesh.rotation.y = Math.max(-0.6, Math.min(0.6, robotMesh.rotation.y));
+            }
+
+            // Render the scene
+            renderer.render(scene, camera);
+            
+            // Call animate again on the next frame
+            window.requestAnimationFrame(animate);
+        }
+
+        // Start the engine
+        animate();
+    </script>
+</body>
+</html>

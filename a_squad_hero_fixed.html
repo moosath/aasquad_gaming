@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AASquad Gaming | The Arena</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+            background-color: #000000;
+            color: #FFFFFF;
+            font-family: 'Exo 2', sans-serif;
+        }
+
+        #webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+            pointer-events: auto;
+        }
+
+        .logo {
+            max-width: 180px;
+            width: 50%;
+            height: auto;
+            filter: drop-shadow(0 0 12px rgba(192, 255, 114, 0.5));
+        }
+
+        /* Explicit H1 requested by user */
+        h1.brand-title {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin: 10px 0 0 0;
+            color: #FFFFFF;
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(192, 255, 114, 0.8), 0 0 20px rgba(192, 255, 114, 0.4);
+        }
+
+        .footer-container {
+            margin-bottom: 40px;
+            pointer-events: auto;
+        }
+
+        .headline {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 0;
+            color: #C0FF72;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .cta-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 14px 36px;
+            background-color: #C0FF72;
+            color: #000000;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 1rem;
+            text-decoration: none;
+            border-radius: 4px;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(192, 255, 114, 0.5);
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background-color: #FFFFFF;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 30px rgba(192, 255, 114, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            .logo { max-width: 140px; }
+            h1.brand-title { font-size: 1.6rem; }
+            .headline { font-size: 1.8rem; }
+            .cta-button { padding: 12px 28px; font-size: 0.85rem; }
+            .footer-container { margin-bottom: 30px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <canvas id="webgl-canvas"></canvas>
+
+    <div id="hero-overlay">
+        <div class="header-container">
+            <img src="IMG_4786.PNG" alt="AA Squad Gaming Logo" class="logo">
+            <!-- Requested H1 Tag -->
+            <h1 class="brand-title">AASquad Gaming</h1>
+        </div>
+
+        <div class="footer-container">
+            <h2 class="headline">SYSTEMS ONLINE</h2>
+            <a href="#" class="cta-button">Engage Arena</a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- THREE.JS SCENE SETUP ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-canvas'), antialias: true });
+        
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 1);
+
+        // --- LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        keyLight.position.set(2, 4, 3);
+        scene.add(keyLight);
+
+        // Lime Green Rim Light for the gaming effect
+        const rimLight = new THREE.PointLight(0xC0FF72, 3, 10);
+        rimLight.position.set(-2, 1, 2);
+        scene.add(rimLight);
+
+        // --- PROCEDURAL 3D MECH ROBOT BUILD ---
+        const robotGroup = new THREE.Group();
+
+        // Dark metallic materials
+        const darkMetalMaterial = new THREE.MeshStandardMaterial({
+            color: 0x111111,
+            roughness: 0.3,
+            metalness: 0.8
+        });
+
+        const accentMetalMaterial = new THREE.MeshStandardMaterial({
+            color: 0x222222,
+            roughness: 0.2,
+            metalness: 0.9
+        });
+
+        // Glowing Lime visor material (#C0FF72)
+        const glowVisorMaterial = new THREE.MeshBasicMaterial({
+            color: 0xC0FF72
+        });
+
+        // 1. Robot Head (Angular Mech Helm)
+        const headGroup = new THREE.Group();
+        const headGeo = new THREE.BoxGeometry(0.7, 0.6, 0.7);
+        const headMesh = new THREE.Mesh(headGeo, darkMetalMaterial);
+        headGroup.add(headMesh);
+
+        // Visor (Glowing Eye Strip)
+        const visorGeo = new THREE.BoxGeometry(0.55, 0.12, 0.15);
+        const visorMesh = new THREE.Mesh(visorGeo, glowVisorMaterial);
+        visorMesh.position.set(0, 0.05, 0.35);
+        headGroup.add(visorMesh);
+
+        // Ear / Side Exhaust Plates
+        const earGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.8, 16);
+        const leftEar = new THREE.Mesh(earGeo, accentMetalMaterial);
+        leftEar.rotation.z = Math.PI / 2;
+        leftEar.position.set(0, 0.1, 0);
+        headGroup.add(leftEar);
+
+        headGroup.position.set(0, 0.3, 0);
+        robotGroup.add(headGroup);
+
+        // 2. Robot Neck Joint
+        const neckGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.2, 16);
+        const neckMesh = new THREE.Mesh(neckGeo, accentMetalMaterial);
+        neckMesh.position.set(0, -0.05, 0);
+        robotGroup.add(neckMesh);
+
+        // 3. Torso / Shoulders
+        const torsoGeo = new THREE.BoxGeometry(1.2, 0.8, 0.7);
+        const torsoMesh = new THREE.Mesh(torsoGeo, darkMetalMaterial);
+        torsoMesh.position.set(0, -0.55, 0);
+        robotGroup.add(torsoMesh);
+
+        // Chest Core Reactor (Glows Green)
+        const coreGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.1, 16);
+        const coreMesh = new THREE.Mesh(coreGeo, glowVisorMaterial);
+        coreMesh.rotation.x = Math.PI / 2;
+        coreMesh.position.set(0, -0.5, 0.35);
+        robotGroup.add(coreMesh);
+
+        // Shoulder Pads
+        const shoulderGeo = new THREE.BoxGeometry(0.4, 0.4, 0.5);
+        const leftShoulder = new THREE.Mesh(shoulderGeo, accentMetalMaterial);
+        leftShoulder.position.set(-0.85, -0.4, 0);
+        const rightShoulder = new THREE.Mesh(shoulderGeo, accentMetalMaterial);
+        rightShoulder.position.set(0.85, -0.4, 0);
+        robotGroup.add(leftShoulder);
+        robotGroup.add(rightShoulder);
+
+        // Position the complete Mech in view
+        robotGroup.position.set(0, 0.1, 0);
+        scene.add(robotGroup);
+
+        camera.position.z = 2.5;
+
+        // --- INTERACTION LOGIC (HEAD TRACKING) ---
+        let mouseX = 0;
+        let mouseY = 0;
+
+        function onPointerMove(event) {
+            let clientX = event.touches ? event.touches[0].clientX : event.clientX;
+            let clientY = event.touches ? event.touches[0].clientY : event.clientY;
+
+            mouseX = (clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(clientY / window.innerHeight) * 2 + 1;
+        }
+
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('touchstart', onPointerMove);
+        window.addEventListener('touchmove', onPointerMove);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- ANIMATION LOOP ---
+        const clock = new THREE.Clock();
+
+        const animate = () => {
+            const time = clock.getElapsedTime();
+
+            // Subtle floating idle motion
+            robotGroup.position.y = 0.1 + Math.sin(time * 1.5) * 0.05;
+
+            // Smooth head tracking towards cursor/touch position
+            const targetRotY = mouseX * 0.6;
+            const targetRotX = -mouseY * 0.4;
+
+            headGroup.rotation.y += (targetRotY - headGroup.rotation.y) * 0.08;
+            headGroup.rotation.x += (targetRotX - headGroup.rotation.x) * 0.08;
+
+            // Slightly twist torso too for realism
+            robotGroup.rotation.y += (targetRotY * 0.3 - robotGroup.rotation.y) * 0.05;
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        };
+
+        animate();
+    </script>
+</body>
+</html>

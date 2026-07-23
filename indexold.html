@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AASquad Gaming | Next-Gen Platform</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0c10;
+            color: #FFFFFF;
+            font-family: 'Space Grotesk', 'Exo 2', sans-serif;
+        }
+
+        /* 3D WebGL Canvas Layer */
+        #webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            cursor: grab;
+        }
+
+        /* Giant Fuch.ai style Background Typography */
+        .bg-typography {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            font-size: clamp(4rem, 14vw, 16rem);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.04);
+            white-space: nowrap;
+            letter-spacing: -0.05em;
+            pointer-events: none;
+            text-transform: uppercase;
+        }
+
+        /* Foreground Overlay UI */
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px;
+            pointer-events: none;
+        }
+
+        /* Top Header Navigation */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        .brand-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 18px;
+            border-radius: 40px;
+        }
+
+        .brand-pill img {
+            height: 28px;
+            width: auto;
+        }
+
+        .brand-pill span {
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            color: #FFFFFF;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        .nav-links span {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nav-links span:hover {
+            color: #C0FF72;
+        }
+
+        /* Floating HUD Badge Left */
+        .badge-left {
+            position: absolute;
+            top: 35%;
+            left: 40px;
+            pointer-events: auto;
+        }
+
+        .badge-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #C0FF72;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 0 25px rgba(192, 255, 114, 0.4);
+            transform: rotate(-15deg);
+        }
+
+        /* Bottom Hero Content Block */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        .hero-text-block {
+            max-width: 450px;
+        }
+
+        .hero-text-block h1 {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            line-height: 1.05;
+            font-weight: 800;
+            margin: 0 0 15px 0;
+            letter-spacing: -0.02em;
+            text-transform: lowercase;
+        }
+
+        .hero-text-block span.highlight {
+            color: #C0FF72;
+        }
+
+        .action-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-pill:hover {
+            background: #C0FF72;
+            color: #000;
+            border-color: #C0FF72;
+        }
+
+        .status-tag {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+            #ui-overlay { padding: 20px; }
+            .nav-links { display: none; }
+            .badge-left { display: none; }
+            .bottom-bar { flex-direction: column; align-items: flex-start; gap: 20px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Giant Fuch.ai style Background Text -->
+    <div class="bg-typography">aasquad.ai</div>
+
+    <!-- WebGL Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Overlay UI -->
+    <div id="ui-overlay">
+        <div class="top-bar">
+            <div class="brand-pill">
+                <img src="IMG_4786.PNG" alt="AASquad Logo" onerror="this.style.display='none'">
+                <span>AASQUAD GAMING</span>
+            </div>
+            <div class="nav-links">
+                <span>Home</span>
+                <span>Work</span>
+                <span>Arena</span>
+                <span>About</span>
+                <span>Contact</span>
+            </div>
+        </div>
+
+        <div class="badge-left">
+            <div class="badge-circle">
+                PRO<br>GAMING<br>2026
+            </div>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="hero-text-block">
+                <p class="status-tag">// aasquad</p>
+                <h1>consider that a <span class="highlight">bonus feature.</span></h1>
+                <div class="action-pills">
+                    <button class="action-pill">› who is aasquad?</button>
+                    <button class="action-pill">› explore arena</button>
+                    <button class="action-pill">› join squad</button>
+                </div>
+            </div>
+            <div class="status-tag">
+                LATEST v2.4 — READY
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- SCENE SETUP ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-canvas'), antialias: true, alpha: true });
+        
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+        // --- LIGHTING FOR HIGH-GLOSS METALLIC REFLECTION ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 2.5);
+        mainLight.position.set(5, 8, 5);
+        scene.add(mainLight);
+
+        const rimLight = new THREE.DirectionalLight(0xC0FF72, 3);
+        rimLight.position.set(-5, -2, -3);
+        scene.add(rimLight);
+
+        const blueRim = new THREE.DirectionalLight(0x00d2ff, 2);
+        blueRim.position.set(3, -5, -2);
+        scene.add(blueRim);
+
+        // --- CUTE CHROME METALLIC ROBOT ASSEMBLY ---
+        const robotGroup = new THREE.Group();
+
+        // High Gloss Black Chrome Material (Fuch style)
+        const chromeMaterial = new THREE.MeshStandardMaterial({
+            color: 0x111115,
+            metalness: 0.95,
+            roughness: 0.1,
+            envMapIntensity: 1.5
+        });
+
+        // Silver Metal Joints
+        const jointMaterial = new THREE.MeshStandardMaterial({
+            color: 0xaaaaaa,
+            metalness: 0.9,
+            roughness: 0.2
+        });
+
+        // Glowing Neon Visor Material
+        const visorGlowMaterial = new THREE.MeshBasicMaterial({
+            color: 0xC0FF72
+        });
+
+        const visorInnerGlow = new THREE.MeshBasicMaterial({
+            color: 0x00ffaa
+        });
+
+        // 1. Tapered Pointed Helm / Head
+        const headGroup = new THREE.Group();
+        
+        const headGeo = new THREE.ConeGeometry(0.55, 0.9, 32);
+        const headMesh = new THREE.Mesh(headGeo, chromeMaterial);
+        headMesh.rotation.x = Math.PI; // Pointed top
+        headMesh.position.y = 0.2;
+        headGroup.add(headMesh);
+
+        // Smooth Helmet Crown Dome
+        const crownGeo = new THREE.SphereGeometry(0.54, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
+        const crownMesh = new THREE.Mesh(crownGeo, chromeMaterial);
+        crownMesh.position.y = 0.2;
+        headGroup.add(crownMesh);
+
+        // Curved Visor Glass
+        const visorGeo = new THREE.TorusGeometry(0.38, 0.05, 16, 32, Math.PI);
+        const visorMesh = new THREE.Mesh(visorGeo, visorGlowMaterial);
+        visorMesh.rotation.x = Math.PI / 2;
+        visorMesh.position.set(0, 0.1, 0.18);
+        headGroup.add(visorMesh);
+
+        // Ear Headphones/Pads
+        const earGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.1, 32);
+        const leftEar = new THREE.Mesh(earGeo, jointMaterial);
+        leftEar.rotation.z = Math.PI / 2;
+        leftEar.position.set(-0.52, 0.15, 0);
+        const rightEar = leftEar.clone();
+        rightEar.position.x = 0.52;
+        headGroup.add(leftEar);
+        headGroup.add(rightEar);
+
+        headGroup.position.y = 0.7;
+        robotGroup.add(headGroup);
+
+        // 2. Cute Small Torso
+        const torsoGroup = new THREE.Group();
+        
+        const chestGeo = new THREE.SphereGeometry(0.48, 32, 32);
+        chestGeo.scale(1, 1.2, 0.8);
+        const chestMesh = new THREE.Mesh(chestGeo, chromeMaterial);
+        torsoGroup.add(chestMesh);
+
+        // Chest Emblem Ring
+        const emblemGeo = new THREE.RingGeometry(0.1, 0.15, 32);
+        const emblemMesh = new THREE.Mesh(emblemGeo, visorGlowMaterial);
+        emblemMesh.position.set(0, 0.1, 0.39);
+        torsoGroup.add(emblemMesh);
+
+        // Neck Joint Ball
+        const neckGeo = new THREE.SphereGeometry(0.18, 16, 16);
+        const neckMesh = new THREE.Mesh(neckGeo, jointMaterial);
+        neckMesh.position.y = 0.55;
+        torsoGroup.add(neckMesh);
+
+        robotGroup.add(torsoGroup);
+
+        // 3. Cute Arms & Big Claws
+        function createArm(isLeft) {
+            const arm = new THREE.Group();
+            const side = isLeft ? -1 : 1;
+
+            // Shoulder Ball
+            const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), jointMaterial);
+            shoulder.position.set(side * 0.55, 0.3, 0);
+            arm.add(shoulder);
+
+            // Bicep / Forearm Cover
+            const armCoverGeo = new THREE.ConeGeometry(0.2, 0.5, 16);
+            const armCover = new THREE.Mesh(armCoverGeo, chromeMaterial);
+            armCover.position.set(side * 0.65, 0.05, 0);
+            armCover.rotation.z = side * -0.3;
+            arm.add(armCover);
+
+            // Claw
+            const clawGeo = new THREE.TorusGeometry(0.1, 0.02, 8, 16, Math.PI * 1.2);
+            const claw = new THREE.Mesh(clawGeo, jointMaterial);
+            claw.position.set(side * 0.75, -0.25, 0);
+            claw.rotation.z = side * -0.5;
+            arm.add(claw);
+
+            return arm;
+        }
+
+        robotGroup.add(createArm(true));
+        robotGroup.add(createArm(false));
+
+        // 4. Chunky Cute Mech Boots
+        function createLeg(isLeft) {
+            const leg = new THREE.Group();
+            const side = isLeft ? -1 : 1;
+
+            // Hip Joint
+            const hip = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), jointMaterial);
+            hip.position.set(side * 0.25, -0.5, 0);
+            leg.add(hip);
+
+            // Large Cute Boot
+            const bootGeo = new THREE.CylinderGeometry(0.18, 0.3, 0.5, 32);
+            const boot = new THREE.Mesh(bootGeo, chromeMaterial);
+            boot.position.set(side * 0.3, -0.8, 0.05);
+            leg.add(boot);
+
+            return leg;
+        }
+
+        robotGroup.add(createLeg(true));
+        robotGroup.add(createLeg(false));
+
+        // Scale & Center Position (Small and Cute in frame)
+        robotGroup.scale.set(1.1, 1.1, 1.1);
+        robotGroup.position.set(0, -0.2, 0);
+        scene.add(robotGroup);
+
+        camera.position.set(0, 0.2, 4.5);
+
+        // --- MOUSE & TOUCH TRACKING (FULL 3D CURSOR FOLLOW) ---
+        let targetX = 0;
+        let targetY = 0;
+
+        function onPointerMove(e) {
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+
+            targetX = (x / window.innerWidth - 0.5) * 2;
+            targetY = (y / window.innerHeight - 0.5) * 2;
+        }
+
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('touchmove', onPointerMove);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- ANIMATION ENGINE ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const t = clock.getElapsedTime();
+
+            // Cute idle bobbing/floating
+            robotGroup.position.y = -0.2 + Math.sin(t * 2) * 0.08;
+
+            // Smooth body & head rotation towards cursor
+            headGroup.rotation.y += (targetX * 0.8 - headGroup.rotation.y) * 0.1;
+            headGroup.rotation.x += (targetY * 0.5 - headGroup.rotation.x) * 0.1;
+
+            robotGroup.rotation.y += (targetX * 0.4 - robotGroup.rotation.y) * 0.05;
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
