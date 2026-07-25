@@ -21,7 +21,7 @@
             overflow-x: hidden;
         }
 
-        /* --- SECTION 1: HERO WEBGL --- */
+        /* --- SECTION 1: HERO WEBGL WITH VIDEO BACKGROUND --- */
         #hero-section {
             position: relative;
             width: 100vw;
@@ -29,6 +29,23 @@
             overflow: hidden;
         }
 
+        /* Video Background Layer */
+        #bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            opacity: 0.5; /* Darkened slightly so the robot & text pop */
+            filter: brightness(0.7) contrast(1.1);
+        }
+
+        /* 3D WebGL Canvas Layer (Transparent over video) */
         #webgl-canvas {
             position: absolute;
             top: 0;
@@ -79,9 +96,9 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             padding: 8px 18px;
             border-radius: 40px;
         }
@@ -104,7 +121,11 @@
             font-size: 0.85rem;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            opacity: 0.7;
+            opacity: 0.8;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
         }
 
         .nav-links a {
@@ -161,6 +182,7 @@
             margin: 0 0 15px 0;
             letter-spacing: -0.02em;
             text-transform: lowercase;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.8);
         }
 
         .hero-text-block span.highlight {
@@ -174,8 +196,8 @@
         }
 
         .action-pill {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             backdrop-filter: blur(8px);
             color: #ffffff;
             padding: 8px 16px;
@@ -194,9 +216,10 @@
 
         .status-tag {
             font-size: 0.75rem;
-            opacity: 0.6;
+            opacity: 0.8;
             letter-spacing: 0.1em;
             text-transform: uppercase;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
         }
 
         /* --- SECTION 2: ANIMATED SOCIAL MEDIA HUB --- */
@@ -342,7 +365,6 @@
             50% { transform: translateY(-12px); }
         }
 
-        /* Header Content */
         .section-header {
             text-align: center;
             margin-bottom: 50px;
@@ -368,7 +390,6 @@
             letter-spacing: 0.05em;
         }
 
-        /* Cards Grid */
         .social-cards-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -458,6 +479,11 @@
 
     <!-- HERO SECTION -->
     <section id="hero-section">
+        <!-- Background Video -->
+        <video id="bg-video" autoplay loop muted playsinline>
+            <source src="0_Animation_Game_1920x1080.mp4" type="video/mp4">
+        </video>
+
         <div class="bg-typography">aasquad.ai</div>
         <canvas id="webgl-canvas"></canvas>
 
@@ -471,13 +497,13 @@
                     <a href="#hero-section">Home</a>
                     <a href="#social-section">Community</a>
                     <a href="https://www.youtube.com/@AASquad-KL05" target="_blank">YouTube</a>
-                    <a href="https://www.instagram.com/aasquad_gaming/">Instagram</a>
+                    <a href="#social-section">Instagram</a>
                 </div>
             </div>
 
             <div class="badge-left">
                 <div class="badge-circle">
-                    PS5<br>GAMING<br>everyday
+                    PRO<br>GAMING<br>2026
                 </div>
             </div>
 
@@ -487,11 +513,11 @@
                     <h1>unlimited <span class="highlight">gaming.</span></h1>
                     <div class="action-pills">
                         <a href="https://www.youtube.com/@AASquad-KL05" target="_blank" class="action-pill">› youtube channel</a>
-                        <a href="https://www.instagram.com/aasquad_gaming/" class="action-pill">› instagram page</a>
+                        <a href="#social-section" class="action-pill">› instagram page</a>
                     </div>
                 </div>
                 <div class="status-tag">
-                    Sony Playstation 5 Official Gaming Squad | Next-Gen Gameplay & Tutorials
+                    LATEST v2.4 — ONLINE
                 </div>
             </div>
         </div>
@@ -499,20 +525,16 @@
 
     <!-- SECTION 2: ANIMATED SOCIAL MEDIA HUB -->
     <section id="social-section">
-        <!-- White Grid Background Layer -->
         <div class="white-grid-bg"></div>
 
-        <!-- RGB Glowing Light Orbs -->
         <div class="rgb-orb-1"></div>
         <div class="rgb-orb-2"></div>
 
-        <!-- Side Logo Badge Overlay -->
         <div class="side-logo-badge">
             <img src="IMG_4786.PNG" alt="AASquad Shield Logo">
             <span>AA SQUAD</span>
         </div>
 
-        <!-- Floating PS5 Action Button (Directs to YouTube Channel) -->
         <a href="https://www.youtube.com/@AASquad-KL05" target="_blank" class="ps5-floating-btn">
             <div class="ps5-icon">✕ ◯ ▢ △</div>
             <span>LAUNCH YOUTUBE</span>
@@ -525,7 +547,6 @@
         </div>
 
         <div class="social-cards-grid">
-            <!-- YouTube Card (Direct Link) -->
             <a href="https://www.youtube.com/@AASquad-KL05" target="_blank" class="social-card">
                 <div class="social-icon">▶</div>
                 <h3>YouTube</h3>
@@ -533,7 +554,6 @@
                 <div class="social-btn">WATCH CHANNEL</div>
             </a>
 
-            <!-- Instagram Card -->
             <a href="https://instagram.com" target="_blank" class="social-card">
                 <div class="social-icon">📸</div>
                 <h3>Instagram</h3>
@@ -543,13 +563,14 @@
         </div>
     </section>
 
-    <!-- Three.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <script>
-        // --- SCENE SETUP ---
+        // --- THREE.JS TRANSPARENT SCENE SETUP ---
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        
+        // Alpha: true keeps canvas background transparent so video shows through
         const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-canvas'), antialias: true, alpha: true });
         
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -557,7 +578,7 @@
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
         // --- LIGHTING ---
-        const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
         scene.add(ambientLight);
 
         const mainLight = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -587,21 +608,18 @@
             color: 0xC0FF72
         });
 
-        // 1. Cute Round White Head
+        // 1. Cute Head
         const headGroup = new THREE.Group();
-        
         const headGeo = new THREE.SphereGeometry(0.45, 32, 32);
         const headMesh = new THREE.Mesh(headGeo, whiteMaterial);
         headGroup.add(headMesh);
 
-        // Curved Visor Glass
         const visorGeo = new THREE.TorusGeometry(0.28, 0.04, 16, 32, Math.PI);
         const visorMesh = new THREE.Mesh(visorGeo, visorGlowMaterial);
         visorMesh.rotation.x = Math.PI / 2;
         visorMesh.position.set(0, 0.05, 0.22);
         headGroup.add(visorMesh);
 
-        // Cute Ear Antenna Spheres
         const earGeo = new THREE.SphereGeometry(0.1, 16, 16);
         const leftEar = new THREE.Mesh(earGeo, jointMaterial);
         leftEar.position.set(-0.48, 0.05, 0);
@@ -613,21 +631,18 @@
         headGroup.position.y = 0.5;
         robotGroup.add(headGroup);
 
-        // 2. Cute Small Torso
+        // 2. Cute Torso
         const torsoGroup = new THREE.Group();
-        
         const chestGeo = new THREE.SphereGeometry(0.38, 32, 32);
         chestGeo.scale(1, 1.1, 0.8);
         const chestMesh = new THREE.Mesh(chestGeo, whiteMaterial);
         torsoGroup.add(chestMesh);
 
-        // Chest Core Light
         const emblemGeo = new THREE.RingGeometry(0.06, 0.1, 32);
         const emblemMesh = new THREE.Mesh(emblemGeo, visorGlowMaterial);
         emblemMesh.position.set(0, 0.05, 0.31);
         torsoGroup.add(emblemMesh);
 
-        // Neck Joint
         const neckGeo = new THREE.SphereGeometry(0.12, 16, 16);
         const neckMesh = new THREE.Mesh(neckGeo, jointMaterial);
         neckMesh.position.y = 0.42;
@@ -635,11 +650,10 @@
 
         robotGroup.add(torsoGroup);
 
-        // 3. Cute Arms
+        // 3. Arms
         function createArm(isLeft) {
             const arm = new THREE.Group();
             const side = isLeft ? -1 : 1;
-
             const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), jointMaterial);
             shoulder.position.set(side * 0.42, 0.2, 0);
             arm.add(shoulder);
@@ -647,14 +661,13 @@
             const armCover = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), whiteMaterial);
             armCover.position.set(side * 0.5, 0.02, 0);
             arm.add(armCover);
-
             return arm;
         }
 
         robotGroup.add(createArm(true));
         robotGroup.add(createArm(false));
 
-        // 4. Cute Small Legs
+        // 4. Legs
         function createLeg(isLeft) {
             const leg = new THREE.Group();
             const side = isLeft ? -1 : 1;
@@ -674,7 +687,6 @@
         robotGroup.add(createLeg(true));
         robotGroup.add(createLeg(false));
 
-        // Compact Scale
         robotGroup.scale.set(0.85, 0.85, 0.85);
         robotGroup.position.set(0, -0.1, 0);
         scene.add(robotGroup);
